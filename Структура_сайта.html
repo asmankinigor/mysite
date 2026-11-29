@@ -164,7 +164,7 @@
     <h1>Структура сайта проекта MathVizor</h1>
     <p class="lead">Документ создан на основе статьи-заявки «Лучшая онлайн-разработка». Ниже — карта сайта, наполнение страниц и готовый HTML-код каркаса, который можно скопировать в файлы.</p>
     <div class="badges">
-      <span class="badge">11 страниц</span>
+      <span class="badge">12 страниц</span>
       <span class="badge">чистый HTML5</span>
       <span class="badge">без CMS и сборщиков</span>
       <span class="badge">доступность WCAG</span>
@@ -261,13 +261,14 @@
 ├── platform.html               ├── pedagogy.html
 ├── technology.html             ├── methodology.html
 ├── results.html                ├── about.html
-├── publications.html           ├── 404.html
+├── publications.html           ├── analysis.html
+├── 404.html                    ├── ТЗ_математическое_моделирование.md
 ├── README.md                   ├── build_site.py
 ├── check_links.py              ├── Структура_сайта.md
 ├── Структура_сайта.html        (этот файл)
 └── assets/
     ├── css/style.css           └── css/print.css (опционально)
-    ├── js/main.js
+    ├── js/main.js              └── js/study-*.js (S0–S11, Trace, график, тесты)
     ├── img/
     │   ├── logo.svg                ├── favicon.svg
     │   ├── architecture.svg        ├── feedback-levels.svg
@@ -278,6 +279,7 @@
         ├── article-ru.pdf          └── article-en.pdf (опционально)</pre>
       </div>
       <div class="note">Шапка и подвал дублируются в каждом HTML-файле: при открытии через <code>file://</code> JS-подключение через fetch не работает. Активный пункт меню отмечается классом <code>is-active</code> и атрибутом <code>aria-current="page"</code>.</div>
+      <div class="note">Страница <code>analysis.html</code> подключает модули <code>study-*.js</code>: безопасный AST-парсер, этапы S0–S11, Trace, детерминированные пояснения, SVG-график и локальную самопроверку по 16 тест-кейсам из <code>ТЗ_математическое_моделирование.md</code>. Скрипты подключены с параметром версии <code>?v=</code>, чтобы не получить старую копию из кэша.</div>
     </div>
   </section>
 
@@ -325,6 +327,7 @@
               &lt;li&gt;&lt;a href="platform.html"&gt;Возможности и интерфейс&lt;/a&gt;&lt;/li&gt;
               &lt;li&gt;&lt;a href="technology.html"&gt;Архитектура и технологии&lt;/a&gt;&lt;/li&gt;
               &lt;li&gt;&lt;a href="tasks.html"&gt;Задания и обратная связь&lt;/a&gt;&lt;/li&gt;
+              &lt;li&gt;&lt;a href="analysis.html"&gt;Полное исследование функции&lt;/a&gt;&lt;/li&gt;
             &lt;/ul&gt;
           &lt;/li&gt;
           &lt;li class="has-submenu"&gt;
@@ -475,6 +478,7 @@
       &lt;nav aria-label="Ссылки в подвале"&gt;
         &lt;ul&gt;
           &lt;li&gt;&lt;a href="platform.html"&gt;Платформа&lt;/a&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;a href="analysis.html"&gt;Исследование функции&lt;/a&gt;&lt;/li&gt;
           &lt;li&gt;&lt;a href="methodology.html"&gt;Методика&lt;/a&gt;&lt;/li&gt;
           &lt;li&gt;&lt;a href="results.html"&gt;Результаты&lt;/a&gt;&lt;/li&gt;
           &lt;li&gt;&lt;a href="publications.html"&gt;Публикации&lt;/a&gt;&lt;/li&gt;
@@ -487,7 +491,7 @@
     &lt;/div&gt;
   &lt;/footer&gt;
 
-  &lt;script src="assets/js/main.js" defer&gt;&lt;/script&gt;
+  &lt;script src="assets/js/main.js?v=20261129b" defer&gt;&lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre>
       </article>
@@ -574,7 +578,7 @@
   &lt;!-- ПОДВАЛ: скопировать из index.html --&gt;
   &lt;footer class="site-footer"&gt;…&lt;/footer&gt;
 
-  &lt;script src="assets/js/main.js" defer&gt;&lt;/script&gt;
+  &lt;script src="assets/js/main.js?v=20261129b" defer&gt;&lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre>
       </article>

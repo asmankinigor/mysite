@@ -13,7 +13,7 @@ for page in pages:
     for link in re.findall(r'(?:href|src)="([^"]+)"', text):
         if link.startswith(("http://", "https://", "mailto:", "#", "data:")):
             continue
-        target = root / link.split("#")[0]
+        target = root / link.split("#")[0].split("?")[0]
         checked += 1
         if not target.exists():
             broken.append((page.name, link))

@@ -1,0 +1,196 @@
+<!doctype html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Полное исследование функции — MathVizor</title>
+  <meta name="description" content="Полное исследование функции по схеме из 10 пунктов: область определения, множество значений, пересечения с осями, знакопостоянство, чётность и периодичность, разрывы, монотонность и экстремумы, выпуклость, асимптоты и интерактивный график с пояснениями.">
+  <meta property="og:title" content="Полное исследование функции — MathVizor">
+  <meta property="og:description" content="Полное исследование функции по схеме из 10 пунктов: область определения, множество значений, пересечения с осями, знакопостоянство, чётность и периодичность, разрывы, монотонность и экстремумы, выпуклость, асимптоты и интерактивный график с пояснениями.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <!-- ================= ШАПКА (дублируется на всех страницах) ================= -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html" aria-label="MathVizor — на главную">
+        <img src="assets/img/logo.svg" alt="" width="32" height="32">
+        <span>MathVizor</span>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+        <ul class="nav-list">
+          <li><a href="index.html">Главная</a></li>
+          <li class="has-submenu">
+            <a href="platform.html">Платформа</a>
+            <ul class="submenu">
+              <li><a href="platform.html">Возможности и интерфейс</a></li>
+              <li><a href="technology.html">Архитектура и технологии</a></li>
+              <li><a href="tasks.html">Задания и обратная связь</a></li>
+              <li><a href="analysis.html" class="is-active" aria-current="page">Полное исследование функции</a></li>
+            </ul>
+          </li>
+          <li class="has-submenu">
+            <a href="pedagogy.html">Педагогика</a>
+            <ul class="submenu">
+              <li><a href="pedagogy.html">Педагогический дизайн</a></li>
+              <li><a href="methodology.html">Методика использования</a></li>
+              <li><a href="results.html">Результаты апробации</a></li>
+            </ul>
+          </li>
+          <li class="has-submenu">
+            <a href="about.html">О проекте</a>
+            <ul class="submenu">
+              <li><a href="about.html#authors">Авторы</a></li>
+              <li><a href="publications.html">Публикации</a></li>
+              <li><a href="about.html#contacts">Контакты</a></li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+
+      <a class="btn btn-primary header-cta" href="publications.html">Читать статью</a>
+      <button class="nav-toggle" type="button" aria-expanded="false"
+              aria-controls="main-nav" aria-label="Открыть меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="main">
+<nav class="breadcrumbs" aria-label="Хлебные крошки"><ol><li><a href="index.html">Главная</a></li><li><a href="platform.html">Платформа</a></li><li aria-current="page">Полное исследование</li></ol></nav>
+
+<section class="page-head">
+  <div class="container">
+    <h1>Полное исследование функции</h1>
+    <p class="lead">Введите функцию — инструмент последовательно выполнит схему из 10 пунктов, при заданном отрезке добавит поиск наибольшего и наименьшего значения и объяснит каждый этап простым языком.</p>
+  </div>
+</section>
+
+<section class="section" id="study">
+  <div class="container">
+    <h2>Введите функцию</h2>
+    <p>Поддерживаются + − * / ^, скобки, <code>pi</code>, <code>e</code>, <code>sin cos tan cot</code>, <code>sqrt root</code>, <code>exp ln lg log</code>, <code>abs sign</code>, <code>arcsin arccos arctan</code>, <code>floor ceil pow min max hypot</code>. Буквы, кроме <code>x</code>, считаются параметрами; их значения можно задать ниже.</p>
+    <form id="study-form" class="task-form study-form" novalidate autocomplete="off">
+      <div class="form-grid">
+        <div class="form-field form-field-wide">
+          <label for="study-expr">Функция f(x)</label>
+          <input type="text" id="study-expr" name="expr" placeholder="Например: (x^2 - 1)/(x^2 - 4)" autocomplete="off" spellcheck="false">
+          <p class="field-hint">Можно вводить как выражение, так и запись <code>y = …</code> или <code>f(x) = …</code>.</p>
+        </div>
+      </div>
+      <div class="form-grid study-grid">
+        <div class="form-field">
+          <label for="study-xmin">xMin</label>
+          <input type="text" id="study-xmin" name="xMin" value="-10" inputmode="decimal">
+        </div>
+        <div class="form-field">
+          <label for="study-xmax">xMax</label>
+          <input type="text" id="study-xmax" name="xMax" value="10" inputmode="decimal">
+        </div>
+        <div class="form-field">
+          <label for="study-params">Параметры</label>
+          <input type="text" id="study-params" name="params" placeholder="a=1, b=2" autocomplete="off">
+        </div>
+        <div class="form-field">
+          <label for="study-ymin">yMin (необязательно)</label>
+          <input type="text" id="study-ymin" name="yMin" placeholder="авто" inputmode="decimal">
+        </div>
+        <div class="form-field">
+          <label for="study-ymax">yMax (необязательно)</label>
+          <input type="text" id="study-ymax" name="yMax" placeholder="авто" inputmode="decimal">
+        </div>
+        <div class="form-field">
+          <label for="study-a">Отрезок: a</label>
+          <input type="text" id="study-a" name="a" placeholder="не задан" inputmode="decimal">
+        </div>
+        <div class="form-field">
+          <label for="study-b">Отрезок: b</label>
+          <input type="text" id="study-b" name="b" placeholder="не задан" inputmode="decimal">
+        </div>
+        <div class="form-field">
+          <label for="study-tolerance">Точность</label>
+          <input type="text" id="study-tolerance" name="tolerance" value="1e-8" inputmode="decimal">
+        </div>
+        <div class="form-field">
+          <label for="study-grid">Размер сетки</label>
+          <input type="text" id="study-grid" name="gridSize" value="2000" inputmode="numeric">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Исследовать</button>
+        <button class="btn btn-light" type="button" id="study-examples">Примеры</button>
+        <button class="btn btn-light" type="reset">Очистить</button>
+        <button class="btn btn-light" type="button" id="study-tests">Проверить тесты</button>
+      </div>
+      <p class="field-hint">Все вычисления выполняются локально в браузере, без отправки данных на сервер. Если задать <code>a</code> и <code>b</code>, дополнительно выполняется этап S11 — наибольшее и наименьшее значение на отрезке.</p>
+    </form>
+    <div id="study-status" class="study-status" hidden aria-live="polite"></div>
+    <div id="study-result" class="study-result" hidden aria-live="polite"></div>
+    <div id="study-test-output" class="study-result" hidden aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="section section-alt" id="algorithm">
+  <div class="container">
+    <h2>Что делает алгоритм</h2>
+    <ol class="steps steps-inline">
+      <li>Область определения</li>
+      <li>Множество значений</li>
+      <li>Пересечения с осями</li>
+      <li>Знакопостоянство</li>
+      <li>Чётность и периодичность</li>
+      <li>Точки разрыва</li>
+      <li>Монотонность и экстремумы</li>
+      <li>Выпуклость и перегибы</li>
+      <li>Асимптоты</li>
+      <li>График</li>
+    </ol>
+    <p class="mt">Каждый этап записывает в журнал (Trace) метод, формулы, конкретные числа и статус достоверности. Пояснения генерируются только после завершения всех этапов — поэтому они есть и для этапов, которые были пропущены или завершились неудачей.</p>
+    <div class="note"><strong>Честность результата:</strong> численные выводы помечаются как приближённые; если предел или период не удаётся установить устойчиво, инструмент прямо сообщает об этом, а не выдаёт выдуманное значение.</div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="container"><h2>Нужна методика под конкретное задание?</h2><a class="btn btn-light" href="tasks.html#recognizer">Перейти к заданиям</a></div>
+</section>
+  </main>
+
+  <!-- ================= ПОДВАЛ (дублируется на всех страницах) ================= -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>MathVizor</strong>
+        <p>Лучшая онлайн-разработка в области математики и математического образования</p>
+      </div>
+      <nav aria-label="Ссылки в подвале">
+        <ul>
+          <li><a href="platform.html">Платформа</a></li>
+          <li><a href="analysis.html">Исследование функции</a></li>
+          <li><a href="methodology.html">Методика</a></li>
+          <li><a href="results.html">Результаты</a></li>
+          <li><a href="publications.html">Публикации</a></li>
+        </ul>
+      </nav>
+      <div>
+        <p>Мордовский государственный педагогический университет им. М. Е. Евсевьева</p>
+        <p>Саранск, Россия</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js?v=20261129b" defer></script>
+  <script src="assets/js/study-core.js?v=20261129c" defer></script>
+  <script src="assets/js/study-stages.js?v=20261129c" defer></script>
+  <script src="assets/js/study-analyze.js?v=20261129c" defer></script>
+  <script src="assets/js/study-report.js?v=20261129c" defer></script>
+  <script src="assets/js/study-run.js?v=20261129c" defer></script>
+  <script src="assets/js/study-plot.js?v=20261129c" defer></script>
+  <script src="assets/js/study-tests.js?v=20261129c" defer></script>
+  <script src="assets/js/study-ui.js?v=20261129c" defer></script>
+</body>
+</html>

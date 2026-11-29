@@ -32,7 +32,7 @@ h_end = index_code.index('  <main id="main">')
 header = index_code[h_start:h_end].rstrip() + "\n"
 
 f_start = index_code.index("  <!-- ================= ПОДВАЛ")
-f_end = index_code.index('  <script src="assets/js/main.js"')
+f_end = index_code.index('  <script src="assets/js/main.js')
 footer = index_code[f_start:f_end].rstrip() + "\n"
 
 head_start = index_code.index("<head>")
@@ -62,7 +62,7 @@ def set_active(head, href):
     return head
 
 
-def write_page(filename, title, desc, active, main, head=None):
+def write_page(filename, title, desc, active, main, head=None, scripts=None):
     page = (
         "<!doctype html>\n"
         + (head if head else make_head(title, desc))
@@ -72,7 +72,7 @@ def write_page(filename, title, desc, active, main, head=None):
         + main.strip()
         + "\n  </main>\n\n"
         + footer
-        + '\n  <script src="assets/js/main.js" defer></script>\n</body>\n</html>\n'
+        + "\n" + (scripts if scripts else '  <script src="assets/js/main.js?v=20261129b" defer></script>') + "\n</body>\n</html>\n"
     )
     (ROOT / filename).write_text(page, encoding="utf-8")
 
@@ -300,6 +300,122 @@ tasks_main = """
 write_page("tasks.html", "Задания и обратная связь — MathVizor",
            "Четыре типа заданий, три уровня обратной связи и форма ввода формулы функции: распознавание типа, производная, интерактивный график и методика под конкретный пример.",
            "tasks.html", tasks_main)
+
+
+analysis_main = """
+""" + crumbs(("index.html", "Главная"), ("platform.html", "Платформа"), ("Полное исследование",)) + """
+
+<section class="page-head">
+  <div class="container">
+    <h1>Полное исследование функции</h1>
+    <p class="lead">Введите функцию — инструмент последовательно выполнит схему из 10 пунктов, при заданном отрезке добавит поиск наибольшего и наименьшего значения и объяснит каждый этап простым языком.</p>
+  </div>
+</section>
+
+<section class="section" id="study">
+  <div class="container">
+    <h2>Введите функцию</h2>
+    <p>Поддерживаются + − * / ^, скобки, <code>pi</code>, <code>e</code>, <code>sin cos tan cot</code>, <code>sqrt root</code>, <code>exp ln lg log</code>, <code>abs sign</code>, <code>arcsin arccos arctan</code>, <code>floor ceil pow min max hypot</code>. Буквы, кроме <code>x</code>, считаются параметрами; их значения можно задать ниже.</p>
+    <form id="study-form" class="task-form study-form" novalidate autocomplete="off">
+      <div class="form-grid">
+        <div class="form-field form-field-wide">
+          <label for="study-expr">Функция f(x)</label>
+          <input type="text" id="study-expr" name="expr" placeholder="Например: (x^2 - 1)/(x^2 - 4)" autocomplete="off" spellcheck="false">
+          <p class="field-hint">Можно вводить как выражение, так и запись <code>y = …</code> или <code>f(x) = …</code>.</p>
+        </div>
+      </div>
+      <div class="form-grid study-grid">
+        <div class="form-field">
+          <label for="study-xmin">xMin</label>
+          <input type="text" id="study-xmin" name="xMin" value="-10" inputmode="decimal">
+        </div>
+        <div class="form-field">
+          <label for="study-xmax">xMax</label>
+          <input type="text" id="study-xmax" name="xMax" value="10" inputmode="decimal">
+        </div>
+        <div class="form-field">
+          <label for="study-params">Параметры</label>
+          <input type="text" id="study-params" name="params" placeholder="a=1, b=2" autocomplete="off">
+        </div>
+        <div class="form-field">
+          <label for="study-ymin">yMin (необязательно)</label>
+          <input type="text" id="study-ymin" name="yMin" placeholder="авто" inputmode="decimal">
+        </div>
+        <div class="form-field">
+          <label for="study-ymax">yMax (необязательно)</label>
+          <input type="text" id="study-ymax" name="yMax" placeholder="авто" inputmode="decimal">
+        </div>
+        <div class="form-field">
+          <label for="study-a">Отрезок: a</label>
+          <input type="text" id="study-a" name="a" placeholder="не задан" inputmode="decimal">
+        </div>
+        <div class="form-field">
+          <label for="study-b">Отрезок: b</label>
+          <input type="text" id="study-b" name="b" placeholder="не задан" inputmode="decimal">
+        </div>
+        <div class="form-field">
+          <label for="study-tolerance">Точность</label>
+          <input type="text" id="study-tolerance" name="tolerance" value="1e-8" inputmode="decimal">
+        </div>
+        <div class="form-field">
+          <label for="study-grid">Размер сетки</label>
+          <input type="text" id="study-grid" name="gridSize" value="2000" inputmode="numeric">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Исследовать</button>
+        <button class="btn btn-light" type="button" id="study-examples">Примеры</button>
+        <button class="btn btn-light" type="reset">Очистить</button>
+        <button class="btn btn-light" type="button" id="study-tests">Проверить тесты</button>
+      </div>
+      <p class="field-hint">Все вычисления выполняются локально в браузере, без отправки данных на сервер. Если задать <code>a</code> и <code>b</code>, дополнительно выполняется этап S11 — наибольшее и наименьшее значение на отрезке.</p>
+    </form>
+    <div id="study-status" class="study-status" hidden aria-live="polite"></div>
+    <div id="study-result" class="study-result" hidden aria-live="polite"></div>
+    <div id="study-test-output" class="study-result" hidden aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="section section-alt" id="algorithm">
+  <div class="container">
+    <h2>Что делает алгоритм</h2>
+    <ol class="steps steps-inline">
+      <li>Область определения</li>
+      <li>Множество значений</li>
+      <li>Пересечения с осями</li>
+      <li>Знакопостоянство</li>
+      <li>Чётность и периодичность</li>
+      <li>Точки разрыва</li>
+      <li>Монотонность и экстремумы</li>
+      <li>Выпуклость и перегибы</li>
+      <li>Асимптоты</li>
+      <li>График</li>
+    </ol>
+    <p class="mt">Каждый этап записывает в журнал (Trace) метод, формулы, конкретные числа и статус достоверности. Пояснения генерируются только после завершения всех этапов — поэтому они есть и для этапов, которые были пропущены или завершились неудачей.</p>
+    <div class="note"><strong>Честность результата:</strong> численные выводы помечаются как приближённые; если предел или период не удаётся установить устойчиво, инструмент прямо сообщает об этом, а не выдаёт выдуманное значение.</div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="container"><h2>Нужна методика под конкретное задание?</h2><a class="btn btn-light" href="tasks.html#recognizer">Перейти к заданиям</a></div>
+</section>
+"""
+
+study_scripts = (
+    '  <script src="assets/js/main.js?v=20261129b" defer></script>\n'
+    '  <script src="assets/js/study-core.js?v=20261129c" defer></script>\n'
+    '  <script src="assets/js/study-stages.js?v=20261129c" defer></script>\n'
+    '  <script src="assets/js/study-analyze.js?v=20261129c" defer></script>\n'
+    '  <script src="assets/js/study-report.js?v=20261129c" defer></script>\n'
+    '  <script src="assets/js/study-run.js?v=20261129c" defer></script>\n'
+    '  <script src="assets/js/study-plot.js?v=20261129c" defer></script>\n'
+    '  <script src="assets/js/study-tests.js?v=20261129c" defer></script>\n'
+    '  <script src="assets/js/study-ui.js?v=20261129c" defer></script>'
+)
+
+write_page("analysis.html", "Полное исследование функции — MathVizor",
+           "Полное исследование функции по схеме из 10 пунктов: область определения, множество значений, пересечения с осями, знакопостоянство, чётность и периодичность, разрывы, монотонность и экстремумы, выпуклость, асимптоты и интерактивный график с пояснениями.",
+           "analysis.html", analysis_main, scripts=study_scripts)
 
 
 pedagogy_main = """

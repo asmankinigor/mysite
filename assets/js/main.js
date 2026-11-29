@@ -34,6 +34,62 @@
 
   /* Распознавание типа и генерация методики по формуле */
   function initTaskRecognizer() {
+    /* Определения, нужные и странице заданий, и странице полного исследования. */
+    var SUP = {
+      "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵",
+      "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻", ".": "·"
+    };
+    function sup(n) {
+      return String(n).split("").map(function (d) { return SUP[d] || d; }).join("");
+    }
+
+    var KNOWN_FUNCS = [
+      "sin", "cos", "tan", "cot", "sinh", "cosh", "tanh",
+      "sqrt", "root", "exp", "ln", "lg", "log", "log10", "log2",
+      "abs", "sign", "floor", "ceil", "pow", "min", "max", "hypot",
+      "arcsin", "asin", "arccos", "acos", "arctan", "atan"
+    ];
+    var FUNC_NUM = {
+      sin: Math.sin, cos: Math.cos, tan: Math.tan,
+      cot: function (v) { return 1 / Math.tan(v); },
+      sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,
+      sqrt: Math.sqrt,
+      root: function (a, b) {
+        if (isInteger(b) && Math.abs(b % 2) === 1 && a < 0) return -Math.pow(-a, 1 / b);
+        return Math.pow(a, 1 / b);
+      },
+      exp: Math.exp, ln: Math.log,
+      lg: Math.log10, log: Math.log10, log10: Math.log10,
+      log2: Math.log2, abs: Math.abs,
+      sign: function (v) { return v > 0 ? 1 : v < 0 ? -1 : 0; },
+      floor: Math.floor, ceil: Math.ceil, pow: Math.pow,
+      min: function () { return Math.min.apply(null, arguments); },
+      max: function () { return Math.max.apply(null, arguments); },
+      hypot: function () { return Math.hypot.apply(null, arguments); },
+      arcsin: Math.asin, asin: Math.asin,
+      arccos: Math.acos, acos: Math.acos,
+      arctan: Math.atan, atan: Math.atan
+    };
+
+    var OP_SYMBOLS = { "+": "+", "-": "−", "*": "·", "/": "/", "^": "^" };
+    var FUNC_NAMES = {
+      sqrt: "√", lg: "lg", log10: "lg", log2: "log₂", ln: "ln",
+      asin: "arcsin", acos: "arccos", atan: "arctan"
+    };
+    function funcName(name) { return FUNC_NAMES[name] || name; }
+
+    window.MathVizorMath = {
+      parseExpression: parseExpression,
+      evalNode: evalNode,
+      derivative: derivative,
+      simplify: simplify,
+      nodeToString: nodeToString,
+      fmtNum: fmtNum,
+      roundTo: roundTo,
+      callFunc: callFunc,
+      FUNC_NUM: FUNC_NUM,
+      KNOWN_FUNCS: KNOWN_FUNCS
+    };
     var form = document.getElementById("task-form");
     if (!form) return;
     var result = document.getElementById("task-result");
@@ -160,37 +216,6 @@
     });
 
     /* ---------- Разбор формулы: токенайзер, AST, вычисление ---------- */
-
-    var SUP = {
-      "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵",
-      "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻", ".": "·"
-    };
-    function sup(n) {
-      return String(n).split("").map(function (d) { return SUP[d] || d; }).join("");
-    }
-
-    var KNOWN_FUNCS = [
-      "sin", "cos", "tan", "cot", "sinh", "cosh", "tanh",
-      "sqrt", "root", "exp", "ln", "lg", "log", "log10", "log2",
-      "abs", "sign", "arcsin", "asin", "arccos", "acos", "arctan", "atan"
-    ];
-    var FUNC_NUM = {
-      sin: Math.sin, cos: Math.cos, tan: Math.tan,
-      cot: function (v) { return 1 / Math.tan(v); },
-      sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,
-      sqrt: Math.sqrt,
-      root: function (a, b) {
-        if (isInteger(b) && Math.abs(b % 2) === 1 && a < 0) return -Math.pow(-a, 1 / b);
-        return Math.pow(a, 1 / b);
-      },
-      exp: Math.exp, ln: Math.log,
-      lg: Math.log10, log: Math.log10, log10: Math.log10,
-      log2: Math.log2, abs: Math.abs,
-      sign: function (v) { return v > 0 ? 1 : v < 0 ? -1 : 0; },
-      arcsin: Math.asin, asin: Math.asin,
-      arccos: Math.acos, acos: Math.acos,
-      arctan: Math.atan, atan: Math.atan
-    };
 
     function num(v) { return { t: "num", v: v }; }
     function mkBin(op, l, r) { return { t: "bin", op: op, l: l, r: r }; }
@@ -518,6 +543,18 @@
           return mkBin("/", mkNeg(du), mkCall("sqrt", [mkBin("-", num(1), sq)]));
         case "arctan": case "atan":
           return mkBin("/", du, mkBin("+", num(1), sq));
+        case "pow":
+          if (n.args.length >= 2) return powerDerivative(n.args[0], n.args[1], name);
+          return mkBin("*", num(2), mkBin("*", u, du));
+        case "hypot":
+          if (!n.args.length) return num(0);
+          var sum = num(0);
+          n.args.forEach(function (arg) {
+            sum = mkBin("+", sum, mkBin("*", arg, derivative(arg, name)));
+          });
+          return mkBin("/", sum, mkCall("hypot", n.args));
+        case "floor": case "ceil": case "min": case "max":
+          return num(0);
         case "sign": return num(0);
       }
       return num(0);
@@ -541,13 +578,6 @@
       }
       return num(0);
     }
-
-    var OP_SYMBOLS = { "+": "+", "-": "−", "*": "·", "/": "/", "^": "^" };
-    var FUNC_NAMES = {
-      sqrt: "√", lg: "lg", log10: "lg", log2: "log₂", ln: "ln",
-      asin: "arcsin", acos: "arccos", atan: "arctan"
-    };
-    function funcName(name) { return FUNC_NAMES[name] || name; }
 
     function nodeToString(n, parentPrec) {
       if (!n) return "";
